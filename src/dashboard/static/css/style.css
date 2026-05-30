@@ -386,3 +386,91 @@ tr:hover td {
         gap: 15px;
     }
 }
+
+/* Print Layout Optimizations (Triggered by Ctrl+P) */
+@media print {
+    :root {
+        --bg-primary: #ffffff;
+        --bg-secondary: #ffffff;
+        --border-color: #cbd5e0;
+        --text-primary: #1a202c;
+        --text-secondary: #4a5568;
+    }
+    
+    body {
+        background: #ffffff !important;
+        color: #1a202c !important;
+        padding: 0 !important;
+        background-image: none !important;
+    }
+    
+    header {
+        border-bottom: 2px solid #1a202c;
+        margin-bottom: 20px;
+        padding-bottom: 10px;
+    }
+    
+    header h1 {
+        background: none !important;
+        -webkit-text-fill-color: initial !important;
+        color: #1a202c !important;
+    }
+    
+    .action-btn, .week-pills {
+        display: none !important;
+    }
+    
+    .dashboard-grid {
+        display: grid !important;
+        grid-template-columns: repeat(2, 1fr) !important;
+        gap: 15px !important;
+    }
+    
+    .card {
+        background: #ffffff !important;
+        border: 1px solid #cbd5e0 !important;
+        box-shadow: none !important;
+        transform: none !important;
+        page-break-inside: avoid;
+        color: #1a202c !important;
+    }
+    
+    .card-kpi {
+        grid-column: span 1 !important;
+    }
+    
+    .card-elasticity, .card-ai-summary {
+        grid-column: span 2 !important;
+    }
+    
+    .card-chart-combined {
+        grid-column: span 1 !important;
+        page-break-inside: avoid;
+    }
+    
+    .card-chart {
+        grid-column: span 2 !important;
+        page-break-inside: avoid;
+    }
+    
+    .card .value {
+        background: none !important;
+        -webkit-text-fill-color: initial !important;
+        color: #1a202c !important;
+    }
+    
+    th, td {
+        border-bottom: 1px solid #cbd5e0 !important;
+        color: #1a202c !important;
+    }
+    
+    tr:hover td {
+        background: none !important;
+    }
+    
+    * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+    }
+}
+
