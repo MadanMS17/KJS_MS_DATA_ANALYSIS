@@ -1,0 +1,20 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Local environment variables (Contains your private API Keys and passwords)
+.env
+
+# Google Cloud Service Account Credentials
+config/service_account.json
+
+# Generated Output Reports (Compiled PDFs)
+reports/
+
+# Generated Local Data Fallbacks
+data/
+
+# IDE configurations
+.vscode/
+.idea/

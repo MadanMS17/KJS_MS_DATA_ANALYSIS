@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KJS Jewellery - Executive Analytics Dashboard</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <!-- Chart.js CDN for high quality data visualization -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        /* Specific page layout tweaks for combined charts and tables */
+        .card-chart-combined {
+            grid-column: span 2;
+            grid-row: span 4;
+            min-height: 620px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .weekly-rev-header {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #ecc94b;
+            margin-bottom: 10px;
+        }
+        .chart-box {
+            position: relative;
+            height: 250px;
+            width: 100%;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div>
+            <h1>KJS JEWELLERY</h1>
+            <p>Executive Dashboard & Performance Analytics Engine | <span id="header-date-range" style="color: #ecc94b; font-weight: 600;">Loading Period...</span></p>
+        </div>
+        <button class="action-btn" onclick="downloadReport()">
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+            </svg>
+            Download PDF Report
+        </button>
+    </header>
+
+    <main class="dashboard-grid">
+        
+        <!-- KPI Card 1: Revenue -->
+        <div class="card card-kpi" id="card-revenue-container">
+            <div class="shimmer-wrapper" id="shimmer-revenue">
+                <div class="skeleton sk-title"></div>
+                <div class="skeleton sk-val"></div>
+                <div class="skeleton sk-sub"></div>
+            </div>
+            <h3>Total Revenue</h3>
+            <div class="value" id="kpi-revenue">₹ --</div>
+            <div class="change" id="kpi-growth-container">
+                <span id="kpi-growth-val">--%</span>
+                <span style="color: var(--text-secondary)">vs previous week</span>
+            </div>
+        </div>
+
+        <!-- KPI Card 2: Transactions -->
+        <div class="card card-kpi" id="card-txn-container">
+            <div class="shimmer-wrapper" id="shimmer-txn">
+                <div class="skeleton sk-title"></div>
+                <div class="skeleton sk-val"></div>
+                <div class="skeleton sk-sub"></div>
+            </div>
+            <h3>Transactions Count</h3>
+            <div class="value" id="kpi-transactions">--</div>
+            <div class="change up">
+                <span id="kpi-avg-value">₹ --</span>&nbsp;<span style="color: var(--text-secondary)">avg. basket</span>
+            </div>
+        </div>
+
+        <!-- KPI Card 3: Metal Weight -->
+        <div class="card card-kpi" id="card-weight-container">
+            <div class="shimmer-wrapper" id="shimmer-weight">
+                <div class="skeleton sk-title"></div>
+                <div class="skeleton sk-val"></div>
+                <div class="skeleton sk-sub"></div>
+            </div>
+            <h3>Volume Dispatched</h3>
+            <div class="value" id="kpi-weight">-- g</div>
+            <div class="change">
+                <span style="color: var(--text-secondary)">Total 22k Gold (grams)</span>
+            </div>
+        </div>
+
+        <!-- KPI Card 4: Profit Factor / Premium charges -->
+        <div class="card card-kpi" id="card-margin-container">
+            <div class="shimmer-wrapper" id="shimmer-margin">
+                <div class="skeleton sk-title"></div>
+                <div class="skeleton sk-val"></div>
+                <div class="skeleton sk-sub"></div>
+            </div>
+            <h3>Making Premium</h3>
+            <div class="value" id="kpi-margin">₹ --</div>
+            <div class="change up">
+                <span style="color: var(--text-secondary)">Premium service revenue component</span>
+            </div>
+        </div>
+
+        <!-- KPI Card 5: Top Selling Category -->
+        <div class="card card-kpi" id="card-top-cat-container">
+            <div class="shimmer-wrapper" id="shimmer-top-cat">
+                <div class="skeleton sk-title"></div>
+                <div class="skeleton sk-val"></div>
+            </div>
+            <h3>Top Category</h3>
+            <div class="value" id="kpi-top-cat-name" style="font-size: 1.5rem; color: #ecc94b; margin-top: 5px;">--</div>
+            <div class="change up">
+                <span id="kpi-top-cat-value">₹ --</span>&nbsp;<span style="color: var(--text-secondary)" id="kpi-top-cat-share">(--%)</span>
+            </div>
+        </div>
+
+        <!-- KPI Card 6: Lowest Selling Category -->
+        <div class="card card-kpi" id="card-bottom-cat-container">
+            <div class="shimmer-wrapper" id="shimmer-bottom-cat">
+                <div class="skeleton sk-title"></div>
+                <div class="skeleton sk-val"></div>
+            </div>
+            <h3>Lowest Category</h3>
+            <div class="value" id="kpi-bottom-cat-name" style="font-size: 1.5rem; color: #fc8181; margin-top: 5px;">--</div>
+            <div class="change down">
+                <span id="kpi-bottom-cat-value">₹ --</span>&nbsp;<span style="color: var(--text-secondary)" id="kpi-bottom-cat-share">(--%)</span>
+            </div>
+        </div>
+
+        <!-- Bento Grid Column: Price Sensitivity Alert -->
+        <div class="card card-elasticity" id="card-elasticity-container">
+            <div class="shimmer-wrapper" id="shimmer-elasticity">
+                <div class="skeleton sk-title"></div>
+                <div class="skeleton sk-line"></div>
+            </div>
+            <div class="elasticity-badge">Market Insight</div>
+            <h3>Price Elasticity Alert</h3>
+            <div class="elasticity-alert-content" id="elasticity-message">
+                Analyzing purchase behavior against daily gold rate drops...
+            </div>
+        </div>
+
+        <!-- Bento Grid Column 2: AI Summary Insights -->
+        <div class="card card-ai-summary" id="card-ai-container">
+            <div class="shimmer-wrapper" id="shimmer-ai">
+                <div class="skeleton sk-title"></div>
+                <div class="skeleton sk-line"></div>
+                <div class="skeleton sk-line"></div>
+                <div class="skeleton sk-line short"></div>
+            </div>
+            <h3>AI Executive Commentary</h3>
+            <div class="ai-summary-content" id="ai-summary">
+                <p>Analyzing metrics and generating commentary...</p>
+            </div>
+        </div>
+
+        <!-- Bento Grid Column 3: Combined Monthly Chart & Table -->
+        <div class="card card-chart-combined" id="card-chart-monthly-container">
+            <div class="shimmer-wrapper" id="shimmer-chart-monthly">
+                <div class="skeleton sk-title"></div>
+                <div class="skeleton sk-circle"></div>
+            </div>
+            <h3>Monthly Revenue Share</h3>
+            <div class="chart-box">
+                <canvas id="monthlyChart"></canvas>
+            </div>
+            <div style="margin-top: 10px;">
+                <h4 style="font-size: 0.85rem; color: var(--text-secondary); letter-spacing: 1px; text-transform: uppercase;">Category Breakdown</h4>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Category</th>
+                            <th>Revenue</th>
+                            <th>Volume</th>
+                            <th>Share</th>
+                        </tr>
+                    </thead>
+                    <tbody id="category-table-rows">
+                        <!-- Dynamic monthly rows -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Bento Grid Column 3b: Combined Weekly Chart & Table -->
+        <div class="card card-chart-combined" id="card-chart-weekly-container">
+            <div class="shimmer-wrapper" id="shimmer-chart-weekly">
+                <div class="skeleton sk-title"></div>
+                <div class="skeleton sk-circle"></div>
+            </div>
+            <div>
+                <div class="week-selector-bar">
+                    <div class="week-pills">
+                        <button class="week-pill active" onclick="selectWeek('w1')">W1</button>
+                        <button class="week-pill" onclick="selectWeek('w2')">W2</button>
+                        <button class="week-pill" onclick="selectWeek('w3')">W3</button>
+                        <button class="week-pill" onclick="selectWeek('w4')">W4</button>
+                    </div>
+                    <div class="week-dates" id="week-date-range">June 01 - June 07</div>
+                </div>
+                <div class="weekly-rev-header" id="weekly-revenue-total">Weekly Sales: ₹ --</div>
+            </div>
+            <div class="chart-box">
+                <canvas id="weeklyChart"></canvas>
+            </div>
+            <div style="margin-top: 10px;">
+                <h4 style="font-size: 0.85rem; color: var(--text-secondary); letter-spacing: 1px; text-transform: uppercase;">Weekly Category Details</h4>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Category</th>
+                            <th>Revenue</th>
+                            <th>Volume</th>
+                            <th>Share</th>
+                        </tr>
+                    </thead>
+                    <tbody id="weekly-category-table-rows">
+                        <!-- Dynamic weekly rows -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Bento Grid Column 3c: Gold Price Line Chart -->
+        <div class="card card-chart" id="card-chart-gold-container" style="grid-column: span 4; min-height: 380px;">
+            <div class="shimmer-wrapper" id="shimmer-chart-gold">
+                <div class="skeleton sk-title"></div>
+                <div class="skeleton sk-circle"></div>
+            </div>
+            <h3>22k Gold Rate Trend (June 2026)</h3>
+            <div style="position: relative; height: 85%; width: 100%;">
+                <canvas id="goldPriceChart"></canvas>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        let cachedWeeklyData = {};
+        let weeklyChartInstance = null;
+        const colorPalette = [
+            '#1e3a8a', // Deep Navy
+            '#b7791f', // Dark Gold
+            '#4a5568', // Charcoal
+            '#2c5282', // Royal Blue
+            '#ecc94b', // Gold / Yellow
+            '#744210', // Bronze
+            '#319795', // Teal
+            '#2b6cb0'  // Slate Blue
+        ];
+
+        async function fetchDashboardMetrics() {
+            try {
+                // Keep shimmers visible for smooth transitions
+                const startFetch = Date.now();
+                const response = await fetch('/api/metrics');
+                const data = await response.json();
+                
+                const fetchDuration = Date.now() - startFetch;
+                const minLoadingTime = 500;
+                
+                if (fetchDuration < minLoadingTime) {
+                    await new Promise(resolve => setTimeout(resolve, minLoadingTime - fetchDuration));
+                }
+                
+                const metrics = data.metrics;
+                const summary = data.summary;
+                
+                // Cache the weekly stats globally for frontend selectors
+                cachedWeeklyData = metrics.weekly_breakdown;
+                
+                // Populate Dynamic Reporting Period Date Header
+                const startStr = formatDateString(metrics.overall.start_date);
+                const endStr = formatDateString(metrics.overall.end_date);
+                document.getElementById('header-date-range').innerText = `${startStr} - ${endStr}, 2026`;
+                
+                // Populate KPIs
+                document.getElementById('kpi-revenue').innerText = `₹ ${metrics.overall.total_revenue.toLocaleString('en-IN')}`;
+                document.getElementById('kpi-transactions').innerText = metrics.overall.transaction_count.toLocaleString('en-IN');
+                document.getElementById('kpi-avg-value').innerText = `₹ ${metrics.overall.average_transaction_value.toLocaleString('en-IN')}`;
+                document.getElementById('kpi-weight').innerText = `${metrics.overall.total_weight_g.toLocaleString('en-IN')} g`;
+                document.getElementById('kpi-margin').innerText = `₹ ${metrics.overall.total_making_charges.toLocaleString('en-IN')}`;
+                
+                // Populate Top & Bottom Category Highlights
+                document.getElementById('kpi-top-cat-name').innerText = metrics.insights_metadata.top_category_name;
+                document.getElementById('kpi-top-cat-value').innerText = `₹ ${metrics.insights_metadata.top_category_revenue.toLocaleString('en-IN')}`;
+                document.getElementById('kpi-top-cat-share').innerText = `(${metrics.insights_metadata.top_category_share}%)`;
+                
+                document.getElementById('kpi-bottom-cat-name').innerText = metrics.insights_metadata.bottom_category_name;
+                document.getElementById('kpi-bottom-cat-value').innerText = `₹ ${metrics.insights_metadata.bottom_category_revenue.toLocaleString('en-IN')}`;
+                document.getElementById('kpi-bottom-cat-share').innerText = `(${metrics.insights_metadata.bottom_category_share}%)`;
+
+                // Growth calculations
+                const growthVal = metrics.overall.wow_growth_pct;
+                const growthContainer = document.getElementById('kpi-growth-container');
+                const growthValSpan = document.getElementById('kpi-growth-val');
+                growthValSpan.innerText = `${growthVal >= 0 ? '+' : ''}${growthVal}%`;
+                growthContainer.className = growthVal >= 0 ? "change up" : "change down";
+                
+                // Populate Price Elasticity Alert
+                document.getElementById('elasticity-message').innerText = metrics.price_elasticity.message;
+                
+                // AI insights formatting
+                const aiSummaryDiv = document.getElementById('ai-summary');
+                aiSummaryDiv.innerHTML = '';
+                const bulletPoints = summary.split('\n');
+                bulletPoints.forEach(point => {
+                    if (point.trim() !== '') {
+                        let cleanPoint = point.replace(/^[•\-\*\s]+/, '');
+                        cleanPoint = cleanPoint.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+                        const p = document.createElement('p');
+                        p.innerHTML = cleanPoint;
+                        aiSummaryDiv.appendChild(p);
+                    }
+                });
+                
+                // Category metrics table
+                const catTbody = document.getElementById('category-table-rows');
+                catTbody.innerHTML = '';
+                
+                const categories = [];
+                const revenues = [];
+                
+                metrics.by_category.forEach(cat => {
+                    categories.push(cat.category);
+                    revenues.push(cat.revenue);
+                    
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td style="font-weight: 500;">${cat.category}</td>
+                        <td style="font-weight: 500;">₹ ${cat.revenue.toLocaleString('en-IN')}</td>
+                        <td>${cat.weight_g.toLocaleString('en-IN')} g</td>
+                        <td style="color: #f6e05e; font-weight: 500;">${cat.share_pct}%</td>
+                    `;
+                    catTbody.appendChild(tr);
+                });
+                
+                // Render Monthly Doughnut Chart
+                const monthlyCtx = document.getElementById('monthlyChart').getContext('2d');
+                new Chart(monthlyCtx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: categories,
+                        datasets: [{
+                            data: revenues,
+                            backgroundColor: colorPalette,
+                            borderColor: '#121420',
+                            borderWidth: 2
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'right',
+                                labels: {
+                                    color: '#a0aec0',
+                                    font: { family: 'Outfit', size: 10 }
+                                }
+                            },
+                            tooltip: {
+                                callbacks: {
+                                    label: function(context) {
+                                        let val = context.raw || 0;
+                                        let total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                        let pct = ((val / total) * 100).toFixed(2);
+                                        return ` ${context.label}: ₹ ${val.toLocaleString('en-IN')} (${pct}%)`;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+                
+                // Setup default Week 1 selection
+                renderWeeklyChart('w1');
+                
+                // Render Gold Price Line Chart
+                const goldRates = metrics.gold_price_trend.map(t => t.rate);
+                const goldDates = metrics.gold_price_trend.map(t => formatDateString(t.date));
+                const goldCtx = document.getElementById('goldPriceChart').getContext('2d');
+                new Chart(goldCtx, {
+                    type: 'line',
+                    data: {
+                        labels: goldDates,
+                        datasets: [{
+                            label: 'Gold Rate per gram (INR)',
+                            data: goldRates,
+                            borderColor: '#ecc94b',
+                            backgroundColor: 'rgba(236, 201, 75, 0.05)',
+                            borderWidth: 2,
+                            fill: true,
+                            tension: 0.2,
+                            pointRadius: 2,
+                            pointHoverRadius: 5
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: {
+                                callbacks: {
+                                    label: function(context) {
+                                        return ` Rate: ₹ ${context.raw.toLocaleString('en-IN')}`;
+                                    }
+                                }
+                            }
+                        },
+                        scales: {
+                            x: {
+                                grid: { color: 'rgba(255, 255, 255, 0.03)' },
+                                ticks: { color: '#a0aec0', font: { family: 'Outfit', size: 9 } }
+                            },
+                            y: {
+                                grid: { color: 'rgba(255, 255, 255, 0.03)' },
+                                ticks: { color: '#a0aec0', font: { family: 'Outfit', size: 9 } }
+                            }
+                        }
+                    }
+                });
+                
+                // Fade out and remove all shimmers
+                document.querySelectorAll('.shimmer-wrapper').forEach(wrapper => {
+                    wrapper.style.transition = 'opacity 0.4s ease';
+                    wrapper.style.opacity = '0';
+                    setTimeout(() => wrapper.remove(), 400);
+                });
+                
+            } catch (err) {
+                console.error("Error loading dashboard metrics:", err);
+            }
+        }
+        
+        function renderWeeklyChart(weekId) {
+            const weekData = cachedWeeklyData[weekId];
+            if (!weekData) return;
+            
+            // Format starting and ending dates
+            const startStr = formatDateString(weekData.start_date);
+            const endStr = formatDateString(weekData.end_date);
+            document.getElementById('week-date-range').innerText = `${startStr} - ${endStr}`;
+            
+            // Set dynamic weekly revenue total at top of card
+            document.getElementById('weekly-revenue-total').innerText = `Weekly Sales: ₹ ${weekData.total_revenue.toLocaleString('en-IN')}`;
+            
+            const categories = weekData.categories.map(c => c.category);
+            const revenues = weekData.categories.map(c => c.revenue);
+            
+            // Populate Weekly Category Details Table below Chart
+            const weeklyTbody = document.getElementById('weekly-category-table-rows');
+            weeklyTbody.innerHTML = '';
+            weekData.categories.forEach(cat => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td style="font-weight: 500;">${cat.category}</td>
+                    <td style="font-weight: 500;">₹ ${cat.revenue.toLocaleString('en-IN')}</td>
+                    <td>${cat.weight_g.toLocaleString('en-IN')} g</td>
+                    <td style="color: #f6e05e; font-weight: 500;">${cat.share_pct}%</td>
+                `;
+                weeklyTbody.appendChild(tr);
+            });
+            
+            const weeklyCtx = document.getElementById('weeklyChart').getContext('2d');
+            
+            if (weeklyChartInstance) {
+                weeklyChartInstance.destroy();
+            }
+            
+            weeklyChartInstance = new Chart(weeklyCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: categories,
+                    datasets: [{
+                        data: revenues,
+                        backgroundColor: colorPalette,
+                        borderColor: '#121420',
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'right',
+                            labels: {
+                                color: '#a0aec0',
+                                font: { family: 'Outfit', size: 10 }
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    let val = context.raw || 0;
+                                    let total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                    let pct = ((val / total) * 100).toFixed(2);
+                                    return ` ${context.label}: ₹ ${val.toLocaleString('en-IN')} (${pct}%)`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+        
+        function selectWeek(weekId) {
+            // Update active pill styling
+            document.querySelectorAll('.week-pill').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            renderWeeklyChart(weekId);
+        }
+        
+        function formatDateString(dateStr) {
+            const d = new Date(dateStr);
+            const months = ["Jan", "Feb", "Mar", "Apr", "May", "June", "July", "Aug", "Sept", "Oct", "Nov", "Dec"];
+            return `${months[d.getMonth()]} ${String(d.getDate()).padStart(2, '0')}`;
+        }
+        
+        function downloadReport() {
+            window.open('/download-report', '_blank');
+        }
+        
+        window.addEventListener('DOMContentLoaded', fetchDashboardMetrics);
+    </script>
+</body>
+</html>
